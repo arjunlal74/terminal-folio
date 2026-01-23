@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     Folder, FileCode, Mail, Github, Linkedin,
     Code2, Cpu, Database, Zap, Terminal, ExternalLink,
-    Sun, Moon
+    Sun, Moon, Menu
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { portfolioData } from '../data/portfolioData';
@@ -19,7 +19,12 @@ import InteractiveTerminal from './InteractiveTerminal';
 
 export default function PortfolioLayout() {
     const [activeTab, setActiveTab] = useState('about.md');
-    const [isSidebarOpen, setSidebarOpen] = useState(true);
+    const [isSidebarOpen, setSidebarOpen] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return window.innerWidth >= 768;
+        }
+        return true;
+    });
     const [isTerminalOpen, setTerminalOpen] = useState(false);
 
     // Initialize from LocalStorage or default to true (Dark)
@@ -254,15 +259,24 @@ export default function PortfolioLayout() {
     };
 
     return (
-        <div className="h-screen overflow-hidden bg-gray-50 dark:bg-[#0d1117] text-gray-900 dark:text-gray-100 flex flex-col font-sans selection:bg-purple-500/30 transition-colors duration-300">
+        <div className="h-[100dvh] overflow-hidden bg-gray-50 dark:bg-[#0d1117] text-gray-900 dark:text-gray-100 flex flex-col font-sans selection:bg-purple-500/30 transition-colors duration-300">
+
             {/* Top Navigation Bar - VS Code Style */}
             <div className="h-10 bg-gray-200 dark:bg-[#161b22] border-b border-gray-300 dark:border-gray-800 flex items-center justify-between px-4 sticky top-0 z-30 select-none transition-colors duration-300">
                 <div className="flex items-center gap-4">
-                    {/* macOS Traffic Lights */}
-                    <div className="flex gap-2">
-                        <div className="w-3 h-3 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors"></div>
-                        <div className="w-3 h-3 rounded-full bg-yellow-500/80 hover:bg-yellow-500 transition-colors"></div>
-                        <div className="w-3 h-3 rounded-full bg-green-500/80 hover:bg-green-500 transition-colors"></div>
+                    {/* macOS Traffic Lights & Sidebar Toggle */}
+                    <div className="flex gap-4 items-center">
+                        <button
+                            onClick={() => setSidebarOpen(!isSidebarOpen)}
+                            className="p-1 rounded-md hover:bg-gray-300 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 transition-colors"
+                        >
+                            <Menu size={16} />
+                        </button>
+                        <div className="flex gap-2">
+                            <div className="w-3 h-3 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors"></div>
+                            <div className="w-3 h-3 rounded-full bg-yellow-500/80 hover:bg-yellow-500 transition-colors"></div>
+                            <div className="w-3 h-3 rounded-full bg-green-500/80 hover:bg-green-500 transition-colors"></div>
+                        </div>
                     </div>
                     <div className="hidden md:flex items-center gap-1 ml-4 text-xs text-gray-500 dark:text-gray-500">
                         <Terminal size={12} />
@@ -284,9 +298,22 @@ export default function PortfolioLayout() {
                 </div>
             </div>
 
-            <div className="flex-1 flex overflow-hidden">
+            <div className="flex-1 flex overflow-hidden relative">
+                {/* Mobile Backdrop */}
+                {isSidebarOpen && (
+                    <div
+                        className="fixed inset-0 bg-black/50 z-20 md:hidden"
+                        onClick={() => setSidebarOpen(false)}
+                    />
+                )}
+
                 {/* Sidebar */}
-                <div className={`${isSidebarOpen ? 'w-64' : 'w-0'} bg-gray-100 dark:bg-[#0d1117] border-r border-gray-300 dark:border-gray-800 transition-all duration-300 flex flex-col`}>
+                <div className={`${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} 
+                    absolute md:relative z-30 h-full w-64 
+                    bg-gray-100 dark:bg-[#0d1117] border-r border-gray-300 dark:border-gray-800 
+                    transition-transform md:transition-all duration-300 ease-in-out flex flex-col
+                    ${isSidebarOpen ? 'md:w-64' : 'md:w-0 md:translate-x-0'}
+                    shadow-2xl md:shadow-none`}>
                     <div className="p-4 flex flex-col h-full overflow-hidden">
                         <div className="flex items-center justify-between mb-4 text-gray-500 dark:text-gray-400 px-2">
                             <span className="text-xs font-bold tracking-wider">EXPLORER</span>
